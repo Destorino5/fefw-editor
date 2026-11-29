@@ -39,8 +39,8 @@ def array(data, at):
 
 
 def report(directory, *, extra_profiles=None, accepted_defaults=True):
-    # Research-only explicit overrides; the normal catalogue remains identical.
-    # Passing these does not enable any candidate in the editor.
+    # Explicit research overrides remain isolated. Accepted serial-zero profiles
+    # are admitted individually, never by widening the ordinary serial filter.
     extra_profiles = extra_profiles or {}
     tables.BASE = Path(directory)
     person = tables.Data('Person.bin'); jobs = tables.Data('Job.bin')
@@ -55,7 +55,7 @@ def report(directory, *, extra_profiles=None, accepted_defaults=True):
     skill_ids = json.loads((HERE/'skill_ids.json').read_text())
     canonical = {key:at for key,at in prows.items()
                  if (0 < person.b[at+48] < 100 and '加入_'+key[4:] in flags)
-                 or key in extra_profiles}
+                 or key in extra_profiles or (accepted_defaults and key == 'PID_カストール')}
     short_ids = {person.string(person.q(at+40)): key for key,at in canonical.items()}
     entries = {}
     for key,at in canonical.items():
@@ -143,6 +143,16 @@ def report(directory, *, extra_profiles=None, accepted_defaults=True):
                 row['restriction'] = ''
                 row['evidence'] = 'Passed Leda Chapter 9 addition, deployment and progression checks; other contexts untested'
         entries[f'{core.id_hash("PID_イシュマール"):08x}']['evidence'] = 'Special case: passed Leda Chapter 9 with a helmeted portrait and an unhelmeted generic battle model. Custom appearance/name is not supplied'
+    if accepted_defaults and 'PID_カストール' not in extra_profiles:
+        # N1 deployment accepted on 17 November 2026 after replacing Halberd.
+        # Preserve his own class/ranks and use the tested Chosen Lance.
+        castor = entries[f'{core.id_hash("PID_カストール"):08x}']
+        weapon = 'IID_氷の救世の槍'
+        if f'{core.id_hash(weapon):08x}' not in items:
+            raise ValueError('Missing accepted Castor weapon')
+        castor['items'] = [f'{core.id_hash(weapon):08x}']
+        castor['restriction'] = ''
+        castor['evidence'] = 'Passed Leda Chapter 9 deployment with Chosen Lance. Starts as a level-one Guardian; other contexts untested'
     return {'schema':1, 'scope':'Level-one defaults, not chapter-scaled natural recruits. No story rewards, conditional skills or shared mounts are granted.',
             'sources':{n:hashlib.sha256((Path(directory)/n).read_bytes()).hexdigest()
                        for n in ('Person.bin','Growth.bin','Job.bin','Skill.bin')},

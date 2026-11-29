@@ -1,3 +1,7 @@
+Update 29 November 2026: Castor is explicitly enabled using the accepted
+Guardian/Chosen Lance profile; 68 identities are now enabled. See
+[issue-51-castor.md](issue-51-castor.md). Earlier audit counts below are historical.
+
 Current update: all 67 catalogue identities enabled following the final nine
 special-unit passes. Eshmel retains the explicit portrait/model caveat. Anna
 starts dismounted; mounted deployment passed the reported Part 3 Chapter 2 case.
